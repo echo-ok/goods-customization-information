@@ -24,12 +24,14 @@ func (t Type) IsValid() bool {
 }
 
 type GoodsCustomizedInformation struct {
+	Key      string      `json:"key"`      // 定制信息唯一标识
 	RawData  null.String `json:"raw_data"` // 原始数据
 	Surfaces []Surface   `json:"surfaces"` // 定制面
 }
 
-func NewGoodsCustomizedInformation() GoodsCustomizedInformation {
+func NewGoodsCustomizedInformation(key string) GoodsCustomizedInformation {
 	return GoodsCustomizedInformation{
+		Key:      key,
 		RawData:  null.NewString("", false),
 		Surfaces: make([]Surface, 0),
 	}

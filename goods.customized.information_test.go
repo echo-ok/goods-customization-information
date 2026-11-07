@@ -1,7 +1,9 @@
 package gci
 
 import (
+	"encoding/base64"
 	"fmt"
+	"net/http"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
@@ -9,7 +11,7 @@ import (
 )
 
 func Test_SetRawData(t *testing.T) {
-	ci := NewGoodsCustomizedInformation()
+	ci := NewGoodsCustomizedInformation("test")
 	type data struct {
 		Value  any
 		String string
@@ -28,8 +30,50 @@ func Test_SetRawData(t *testing.T) {
 	}
 }
 
+func Test_ImageSetBase64(t *testing.T) {
+	img, err := NewImage("https://www.a.com/b.jpg", true)
+	assert.NoError(t, err)
+
+	img.SetError("download failed").SetBase64("  data:image/jpeg;base64,abc  ")
+	assert.Equal(t, "data:image/jpeg;base64,abc", img.Base64.String)
+	assert.True(t, img.Base64.Valid)
+	assert.True(t, img.Valid)
+	assert.False(t, img.Error.Valid)
+
+	img.SetBase64("   ")
+	assert.False(t, img.Base64.Valid)
+	assert.Empty(t, img.Base64.ValueOrZero())
+	assert.True(t, img.Valid)
+}
+
+func Test_ImageSetBase64FromURL(t *testing.T) {
+	previousTransport := http.DefaultTransport
+	http.DefaultTransport = roundTripFunc(func(*http.Request) (*http.Response, error) {
+		return &http.Response{
+			StatusCode: http.StatusOK,
+			Status:     "200 OK",
+			Body:       http.NoBody,
+		}, nil
+	})
+	defer func() { http.DefaultTransport = previousTransport }()
+
+	img, err := NewImage("https://example.com/image.jpg", true)
+	assert.NoError(t, err)
+	img.SetBase64("https://example.com/image.jpg")
+
+	assert.Equal(t, base64.StdEncoding.EncodeToString(nil), img.Base64.String)
+	assert.True(t, img.Base64.Valid)
+	assert.True(t, img.Valid)
+}
+
+type roundTripFunc func(*http.Request) (*http.Response, error)
+
+func (f roundTripFunc) RoundTrip(request *http.Request) (*http.Response, error) {
+	return f(request)
+}
+
 func Test_Surface(t *testing.T) {
-	ci := NewGoodsCustomizedInformation()
+	ci := NewGoodsCustomizedInformation("test")
 	ci.SetRawData(`[{"name": "Joke", "age": 12}]`)
 	surface := NewSurface()
 	assert.Equal(t, true, surface.PreviewImage == nil, "surface preview image default equal nil")
