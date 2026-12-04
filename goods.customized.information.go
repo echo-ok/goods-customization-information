@@ -23,10 +23,18 @@ func (t Type) IsValid() bool {
 	return t == TextType || t == ImageType || t == TextImageType || t == UnknownType
 }
 
+// Archive 定制文件压缩包及其下载结果
+type Archive struct {
+	Filename string `json:"filename"` // 文件名
+	Base64   string `json:"base64"`   // 压缩包 Base64 编码
+	Error    string `json:"error"`    // 下载失败原因
+}
+
 type GoodsCustomizedInformation struct {
 	Key      string      `json:"key"`      // 定制信息唯一标识
 	RawData  null.String `json:"raw_data"` // 原始数据
 	Surfaces []Surface   `json:"surfaces"` // 定制面
+	Archives []Archive   `json:"archives"` // 定制文件压缩包
 }
 
 func NewGoodsCustomizedInformation(key string) GoodsCustomizedInformation {
@@ -34,12 +42,14 @@ func NewGoodsCustomizedInformation(key string) GoodsCustomizedInformation {
 		Key:      key,
 		RawData:  null.NewString("", false),
 		Surfaces: make([]Surface, 0),
+		Archives: make([]Archive, 0),
 	}
 }
 
 func (gci *GoodsCustomizedInformation) Reset() *GoodsCustomizedInformation {
 	gci.RawData = null.NewString("", false)
 	gci.Surfaces = make([]Surface, 0)
+	gci.Archives = make([]Archive, 0)
 	return gci
 }
 
