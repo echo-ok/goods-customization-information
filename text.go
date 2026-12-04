@@ -10,10 +10,17 @@ type ValueType interface {
 	~string | ~int | ~int64 | ~float64 | ~[]string | ~[]int | ~[]int64 | ~[]float64
 }
 
+// Font 定制文字使用的字体
+type Font struct {
+	Name string `json:"name"`          // 字体名称
+	URL  string `json:"url,omitempty"` // 字体文件地址，可为空
+}
+
 // Text 定制文本
 type Text struct {
-	Label string `json:"label"` // 标签
-	Value any    `json:"value"` // 值
+	Label string `json:"label"`          // 标签
+	Value any    `json:"value"`          // 值
+	Font  *Font  `json:"font,omitempty"` // 字体
 }
 
 func NewText[T ValueType](label string, value T) (Text, error) {
